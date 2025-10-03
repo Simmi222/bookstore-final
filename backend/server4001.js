@@ -1,0 +1,55 @@
+// Complete Express Server Setup (Using existing auth routes)
+
+import express from 'express';
+import cors from 'cors';
+import mongoose from 'mongoose';
+import authRoutes from './routes/authRoutes.js';
+
+// MongoDB connection
+mongoose.connect('mongodb://localhost:27017/newbookstore', {
+  useNewUrlParser: true,
+  useUnifiedTopology: true,
+})
+.then(() => console.log('✅ MongoDB connected to newbookstore database'))
+.catch((err) => console.error('❌ MongoDB connection error:', err));
+
+// Create Express app
+const app = express();
+
+// JSON body parser (express.json())
+app.use(express.json());
+
+// CORS middleware
+app.use(cors({
+  origin: ['http://localhost:3000', 'http://localhost:5173', 'http://localhost:5174'],
+  credentials: true
+}));
+
+// Use the auth routes under `/user` path
+app.use('/user', authRoutes);
+
+// Health check route
+app.get('/health', (req, res) => {
+  res.json({ 
+    success: true, 
+    message: 'Server is running!',
+    port: 4001
+  });
+});
+
+// 404 handler
+app.use((req, res) => {
+  res.status(404).json({
+    success: false,
+    message: 'Route not found'
+  });
+});
+
+// Start the server on port 4001 and log a message
+const PORT = 4001;
+app.listen(PORT, () => {
+  console.log(`Server is running on port ${PORT}`);
+  console.log(`🚀 Auth endpoints available at:`);
+  console.log(`   POST http://localhost:${PORT}/user/signup`);
+  console.log(`   POST http://localhost:${PORT}/user/login`);
+});
