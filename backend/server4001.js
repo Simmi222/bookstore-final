@@ -45,8 +45,20 @@ app.use((req, res) => {
   });
 });
 
-// Start the server on port 4001 and log a message
-const PORT = 4001;
+// Start the server on a dynamic port (use environment port when provided)
+const PORT = process.env.PORT || 4001;
+
+// ALLOWED_ORIGINS: comma-separated string of allowed origins (e.g. "https://app.vercel.app,https://preview.vercel.app")
+const allowedOrigins = process.env.ALLOWED_ORIGINS
+  ? process.env.ALLOWED_ORIGINS.split(',').map((s) => s.trim())
+  : ['http://localhost:3000', 'http://localhost:5173', 'http://localhost:5174'];
+
+// Reconfigure CORS to use env-driven origins
+app.use(cors({
+  origin: allowedOrigins,
+  credentials: true
+}));
+
 app.listen(PORT, () => {
   console.log(`Server is running on port ${PORT}`);
   console.log(`🚀 Auth endpoints available at:`);

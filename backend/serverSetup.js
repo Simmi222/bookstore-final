@@ -11,7 +11,13 @@ const app = express();
 app.use(express.json());
 
 // CORS middleware
-app.use(cors());
+// Allow setting allowed origins through ALLOWED_ORIGINS env var
+const allowedOrigins = process.env.ALLOWED_ORIGINS ? process.env.ALLOWED_ORIGINS.split(',').map(s => s.trim()) : undefined;
+if (allowedOrigins) {
+  app.use(cors({ origin: allowedOrigins, credentials: true }));
+} else {
+  app.use(cors());
+}
 
 // Create auth routes
 const authRoutes = express.Router();

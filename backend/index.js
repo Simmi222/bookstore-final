@@ -31,8 +31,13 @@ app.use(helmet()); // Security headers
 app.use(compression()); // Compress responses
 app.use(limiter); // Apply rate limiting
 app.use(morgan('combined')); // Logging
+// ALLOWED_ORIGINS environment variable can be a comma separated list of allowed origins
+const allowedOrigins = process.env.ALLOWED_ORIGINS
+  ? process.env.ALLOWED_ORIGINS.split(',').map((s) => s.trim())
+  : ['http://localhost:5173', 'http://localhost:5174', 'http://localhost:3000', 'http://localhost:4001'];
+
 app.use(cors({
-  origin: ['http://localhost:5173', 'http://localhost:5174', 'http://localhost:3000', 'http://localhost:4001'],
+  origin: allowedOrigins,
   credentials: true,
   methods: ['GET', 'POST', 'PUT', 'DELETE'],
   allowedHeaders: ['Content-Type', 'Authorization']
